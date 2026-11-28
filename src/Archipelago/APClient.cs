@@ -14,7 +14,7 @@ namespace Nep3ArchipelagoClient.Archipelago
         public const long QuestBaseID = 4_500_000;
         //items
         public const long DungeonBaseID = 2_000_000;
-        public const long ChracterBaseID = 3_000_000;
+        public const long CharacterBaseID = 3_000_000;
         public const long ProgressiveGearID = 3_500_000;
         public const long EventBaseID = 4_000_000;
         private ArchipelagoSession? Session;
@@ -60,12 +60,13 @@ namespace Nep3ArchipelagoClient.Archipelago
             InitSlotData(success.SlotData);
             InitDataStorage();
             if (success.SlotData.ContainsKey("options"))
-                Mod.SaveGame.Options.ParseOptions((JObject)success.SlotData["options"]);
+                Options = (JObject)success.SlotData["options"];
+                //Mod.SaveGame.Options.ParseOptions((JObject)success.SlotData["options"]);
 
 
             return true;
         }
-
+        public JObject Options;
         private void InitDataStorage()
         {
             var evnt = Mod.SaveGame.Events;
@@ -75,7 +76,14 @@ namespace Nep3ArchipelagoClient.Archipelago
         private void InitSlotData(Dictionary<string,object> slotData)
         {
             if (slotData.ContainsKey("start_character"))
-                StartingCharacter = (int)(long)slotData["start_character"];
+            {
+                var character = (long)slotData["start_character"];
+                if (character > CharacterBaseID)
+                    StartingCharacter = (int)(character - CharacterBaseID);
+                else
+                    StartingCharacter = (int)character;
+            }
+
             //if (slotData.ContainsKey("gear_progression"))
             //    ProgressiveGear.InitGearListAP((JObject)slotData["gear_progression"]);
         }
@@ -174,8 +182,8 @@ namespace Nep3ArchipelagoClient.Archipelago
                         var itemId = Session.Items.AllItemsReceived[currentItemNr].ItemId;
                     if (itemId > DungeonBaseID && itemId < DungeonBaseID + 1_000_000)
                         Mod.SaveGame.AddDungeon((short)(itemId - DungeonBaseID));
-                    else if (itemId > ChracterBaseID && itemId < ProgressiveGearID)
-                        Mod.SaveGame.AddPartyMember((int)(itemId - ChracterBaseID));
+                    else if (itemId > CharacterBaseID && itemId < ProgressiveGearID)
+                        Mod.SaveGame.AddPartyMember((int)(itemId - CharacterBaseID));
                     else if (itemId > ProgressiveGearID && itemId < EventBaseID)
                     {
                         int characterID = (int)(itemId - ProgressiveGearID);

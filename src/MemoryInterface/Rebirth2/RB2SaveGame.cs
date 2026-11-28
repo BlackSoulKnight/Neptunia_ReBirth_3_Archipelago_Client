@@ -55,7 +55,7 @@ namespace Nep3ArchipelagoClient
                 UnlockGameFeatures();
                 var startchar = Mod.APClient.GetStartingCharacter();
                 AddPartyMember(startchar);
-                if(startchar!= (int)CharacterId.IF)
+                if(startchar != (int)CharacterId.IF)
                     RemovePartyMember((int)CharacterId.IF);
                 if(startchar != (int)CharacterId.compa)
                     RemovePartyMember((int)CharacterId.compa);
@@ -101,6 +101,9 @@ namespace Nep3ArchipelagoClient
             if (character == null) return;
             character->Form = (short)0x104;
             character->ArmorID = 1627;
+            var speed = Mod.APClient.Options?["quick_feet"];
+            if (speed != null && (long)speed > 0)
+                character->MovementSpeedModifier = 0.60f;
         }
         public override void RemovePartyMember(int characterId) => CharacterHooks._removePartyMember.GetWrapper()(characterId);
 

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Nep3ArchipelagoClient;
+using Newtonsoft.Json.Linq;
 
 namespace Nep3ArchipelagoClient.Neptunia_Data
 {
@@ -14,7 +15,7 @@ namespace Nep3ArchipelagoClient.Neptunia_Data
         protected byte Amount = 2;
         static Inventory Inventory => Mod.Inventory;
         public static Dictionary<int, ProgressiveGear> ProgressiveGears = new();
-        public static HashSet<short> UsedItems = new();
+        public static HashSet<short> DoNotSellList = new();
         public static void InitRB3List()
         {
             Dictionary<int, ProgressiveGear> list = new();
@@ -29,11 +30,11 @@ namespace Nep3ArchipelagoClient.Neptunia_Data
             list.Add((int)Neptunia_3_Data.CharacterId.vert,             new Neptunia_3_Data.ProgressiveGear.VertGear());
             list.Add((int)Neptunia_3_Data.CharacterId.rom,              new Neptunia_3_Data.ProgressiveGear.RomGear());
             list.Add(11, new Neptunia_3_Data.ProgressiveGear.RB3ArmorGear());
-            if (UsedItems == null)
-                UsedItems = new();
+            if (DoNotSellList == null)
+                DoNotSellList = new();
             foreach (var character in list)
                 foreach(var item in character.Value.GetAllItems())
-                    UsedItems.Add(item);
+                    DoNotSellList.Add(item);
             ProgressiveGears = list;
         }
         public static void InitRB2List()
@@ -62,11 +63,11 @@ namespace Nep3ArchipelagoClient.Neptunia_Data
             list.Add((int)Neptunia_2_Data.CharacterId.mina,             new Neptunia_2_Data.ProgressiveGear.MinaGear());
             list.Add((int)Neptunia_2_Data.CharacterId.chika,            new Neptunia_2_Data.ProgressiveGear.ChikaGear());
             list.Add(26, new Neptunia_2_Data.ProgressiveGear.RB2ArmorGear());
-            if (UsedItems == null)
-                UsedItems = new();
+            if (DoNotSellList == null)
+                DoNotSellList = new();
             foreach (var character in list)
                 foreach(var item in character.Value.GetAllItems())
-                    UsedItems.Add(item);
+                    DoNotSellList.Add(item);
             ProgressiveGears = list;
         }
         public static void InitRB1List()
@@ -95,11 +96,11 @@ namespace Nep3ArchipelagoClient.Neptunia_Data
             list.Add((int)Neptunia_1_Data.CharacterId.uzume,            new Neptunia_1_Data.ProgressiveGear.UzumeGear());
             list.Add((int)Neptunia_1_Data.CharacterId.tekken,           new Neptunia_1_Data.ProgressiveGear.TekkenGear());
             list.Add(26, new Neptunia_1_Data.ProgressiveGear.RB2ArmorGear());
-            if (UsedItems == null)
-                UsedItems = new();
+            if (DoNotSellList == null)
+                DoNotSellList = new();
             foreach (var character in list)
                 foreach(var item in character.Value.GetAllItems())
-                    UsedItems.Add(item);
+                    DoNotSellList.Add(item);
             ProgressiveGears = list;
         }
         public void IncreaseGearTier()
@@ -111,6 +112,37 @@ namespace Nep3ArchipelagoClient.Neptunia_Data
                 foreach (var item in GearList[tier])
                         Inventory.AddItem(item, Amount);
         }
+
+        public static void InitGearListAP(JObject allGearProgression)
+        {
+            return;
+            foreach (var gear in allGearProgression)
+            {
+                int characterID = int.Parse(gear.Key);
+                List<JArray> itemList = new List<JArray>();
+                foreach (var item in (JArray)(gear.Value!))
+                {
+                    itemList.Add((JArray)item);
+                }
+
+                ProgressiveGears[characterID] = new(characterID,itemList);
+
+            }
+
+
+        }
+
+        protected ProgressiveGear() { }
+        private ProgressiveGear(int characterID,List<JArray>gear)
+        {
+            for (int i = 0; i < GearList.Count; i++) {
+                List<short> itemList = new List<short>();
+                foreach (var item in GearList[i])
+                    itemList.Add((short)(long)item);
+                GearList.Add(i, itemList);
+            }
+        }
+
         public void UnlockTier(int tier)
         {
             if(GearList.ContainsKey(tier))

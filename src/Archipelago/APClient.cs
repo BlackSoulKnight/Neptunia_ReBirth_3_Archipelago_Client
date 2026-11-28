@@ -65,18 +65,19 @@ namespace Nep3ArchipelagoClient.Archipelago
 
             return true;
         }
+
         private void InitDataStorage()
         {
             var evnt = Mod.SaveGame.Events;
-            foreach (var eventId in evnt.GetUnlockableEvents)
-            {
-                Session.DataStorage[Scope.Slot, $"Event {eventId}"].Initialize(false);
-            }
+            Session!.DataStorage[Scope.Slot, $"Events"].Initialize(new short[] {-1});
         }
+
         private void InitSlotData(Dictionary<string,object> slotData)
         {
             if (slotData.ContainsKey("start_character"))
                 StartingCharacter = (int)(long)slotData["start_character"];
+            //if (slotData.ContainsKey("gear_progression"))
+            //    ProgressiveGear.InitGearListAP((JObject)slotData["gear_progression"]);
         }
 
         private async void InitalizeItemNameLookup()
@@ -90,17 +91,17 @@ namespace Nep3ArchipelagoClient.Archipelago
             {
                 var events = GetEvents();
                 if (!events.Contains(id))
-                    Session.DataStorage["Events"] += new[] {id};
+                    Session.DataStorage[Scope.Slot, "Events"] += new[] {id};
             }
         }
 
-        JArray GetEvents()
+        short[] GetEvents()
         {
             if (IsConnected)
             {
                 try
                 {
-                    return Session.DataStorage["Events"];
+                    return Session.DataStorage[Scope.Slot, "Events"].To<short[]>();
                 }
                 catch (Exception ex) {
                     Console.WriteLine(ex.ToString());
@@ -110,6 +111,8 @@ namespace Nep3ArchipelagoClient.Archipelago
         }
         internal void UpdateEventStorage()
         {
+            if (!IsConnected)
+                return;
             var evnt = Mod.SaveGame.Events;
             var receivedEvents = GetEvents();
             foreach (short i in receivedEvents)
@@ -169,16 +172,19 @@ namespace Nep3ArchipelagoClient.Archipelago
                     if (currentItemNr < Session.Items.AllItemsReceived.Count)
                     {
                         var itemId = Session.Items.AllItemsReceived[currentItemNr].ItemId;
-                        if (itemId > DungeonBaseID && itemId < DungeonBaseID + 1_000_000)
-                            Mod.SaveGame.AddDungeon((short)(itemId - DungeonBaseID));
-                        else if (itemId > ChracterBaseID && itemId < ProgressiveGearID)
-                            Mod.SaveGame.AddPartyMember((int)(itemId - ChracterBaseID));
-                        else if (itemId > ProgressiveGearID && itemId < EventBaseID)
-                            ProgressiveGear.ProgressiveGears[(int)(itemId - ProgressiveGearID)].IncreaseGearTier();
-                        else if (itemId > EventBaseID)
-                            SaveEvent((short)(itemId - EventBaseID));
-                        else
-                            Mod.Inventory.AddItem((int)itemId, 1);
+                    if (itemId > DungeonBaseID && itemId < DungeonBaseID + 1_000_000)
+                        Mod.SaveGame.AddDungeon((short)(itemId - DungeonBaseID));
+                    else if (itemId > ChracterBaseID && itemId < ProgressiveGearID)
+                        Mod.SaveGame.AddPartyMember((int)(itemId - ChracterBaseID));
+                    else if (itemId > ProgressiveGearID && itemId < EventBaseID)
+                    {
+                        int characterID = (int)(itemId - ProgressiveGearID);
+                        ProgressiveGear.ProgressiveGears[characterID].IncreaseGearTier();
+                    }
+                    else if (itemId > EventBaseID)
+                        SaveEvent((short)(itemId - EventBaseID));
+                    else
+                        Mod.Inventory.AddItem((int)itemId, 1);
                         Mod.SaveGame.IncrementCurrentApItemCount();
                     }
             }

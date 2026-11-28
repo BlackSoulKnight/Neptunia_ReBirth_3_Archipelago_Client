@@ -39,7 +39,7 @@ namespace Nep3ArchipelagoClient.Hooks
             }
             pointer = mem.Read<nuint>(pointer);
             int itemId = mem.Read<int>(pointer + 4);
-            if (ProgressiveGear.UsedItems.Contains((short)itemId))
+            if (ProgressiveGear.DoNotSellList.Contains((short)itemId))
                 return 0;
             return _sellItem.GetWrapper()(eax);
         }

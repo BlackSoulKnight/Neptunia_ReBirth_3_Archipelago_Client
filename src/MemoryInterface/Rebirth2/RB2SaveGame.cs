@@ -55,12 +55,12 @@ namespace Nep3ArchipelagoClient
                 UnlockGameFeatures();
                 var startchar = Mod.APClient.GetStartingCharacter();
                 AddPartyMember(startchar);
-                if (startchar != (int)CharacterId.nepgear)
-                    RemovePartyMember((int)CharacterId.nepgear);
                 if(startchar!= (int)CharacterId.IF)
                     RemovePartyMember((int)CharacterId.IF);
                 if(startchar != (int)CharacterId.compa)
                     RemovePartyMember((int)CharacterId.compa);
+                if (startchar != (int)CharacterId.nepgear)
+                    RemovePartyMember((int)CharacterId.nepgear);
                 InitGear();
                 Test_Quest();
 

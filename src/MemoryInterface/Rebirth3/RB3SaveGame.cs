@@ -52,6 +52,7 @@ namespace Nep3ArchipelagoClient
                 if(startchar != (int)CharacterId.nepgear)
                     RemovePartyMember((int)CharacterId.nepgear);
                 RemovePartyMember((int)CharacterId.neptune);
+                //StellaDungeon();
                 //DeleteChap0Flags();
                 //debug stuff
                 Test_Quest();
@@ -128,7 +129,7 @@ namespace Nep3ArchipelagoClient
             CharacterHooks._addNewCharacter.GetWrapper()((uint)characterID);
             var character = (Character*)CharacterHooks.GetCharacter(characterID);
             if (character == null) return;
-            character->Armor = 1632;
+            character->ArmorID = 1632;
         }
 
         public override void RemovePartyMember(int characterId) => CharacterHooks._removePartyMember.GetWrapper()(characterId);
@@ -198,11 +199,44 @@ namespace Nep3ArchipelagoClient
             if (character == null)
                 Console.WriteLine("No Character data");
             else
-                Console.WriteLine(character->CurrentHP);
+                Console.WriteLine(character->Stats.MaxHP);
         }
         public void Test_End()
         {
             SetTrueEndFlag();
+        }
+
+
+        public void StellaDungeon()
+        {
+            PlanHooks.FrocePlan(21, PlanFlags.Active);
+            PlanHooks.FrocePlan(51, PlanFlags.Active);
+            PlanHooks.FrocePlan(52, PlanFlags.Active);
+
+            Inventory.AddItem(797, 99);
+            Inventory.AddItem(803, 99);
+            Inventory.AddItem(825, 99);
+            Inventory.AddItem(791, 99);
+            Inventory.AddItem(865, 99);
+            Inventory.AddItem(761, 99);
+            Inventory.AddItem(761, 99);
+            Inventory.AddItem(801, 99);
+            Inventory.AddItem(801, 99);
+            Inventory.AddItem(754, 99);
+            Inventory.AddItem(893, 99);
+            Inventory.AddItem(750, 99);
+            Inventory.AddItem(829, 99);
+            Inventory.AddItem(901, 99);
+            Inventory.AddItem(914, 99);
+            Inventory.AddItem(756, 99);
+            Inventory.AddItem(795, 99);
+            Inventory.AddItem(871, 99);
+            Inventory.AddItem(874, 99);
+            Inventory.AddItem(935, 99);
+            Inventory.AddItem(1058, 99);
+            Inventory.AddItem(762, 99);
+            Inventory.AddItem(915, 99);
+            Inventory.AddItem(861, 99);
         }
 
         protected override void _CheckUnlockGoalCondition()

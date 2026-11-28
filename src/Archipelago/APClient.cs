@@ -11,12 +11,12 @@ namespace Nep3ArchipelagoClient.Archipelago
         //checks
         public const long TreasureBaseID = 1_000_000;
         public const long EnemyBaseID = 2_000_000;
+        public const long QuestBaseID = 4_500_000;
         //items
         public const long DungeonBaseID = 2_000_000;
         public const long ChracterBaseID = 3_000_000;
         public const long ProgressiveGearID = 3_500_000;
         public const long EventBaseID = 4_000_000;
-        public const long QuestBaseID = 4_500_000;
         private ArchipelagoSession? Session;
         private LoginResult? loginResult = null;
         public bool IsConnected => Session != null && Session.Socket.Connected;
@@ -88,34 +88,34 @@ namespace Nep3ArchipelagoClient.Archipelago
         {
             if (IsConnected)
             {
-                Session.DataStorage[Scope.Slot, $"Event {id}"] = true;
+                var events = GetEvents();
+                if (!events.Contains(id))
+                    Session.DataStorage["Events"] += new[] {id};
             }
         }
-        public bool CheckEvent(short id)
+
+        JArray GetEvents()
         {
             if (IsConnected)
             {
                 try
                 {
-                    bool result = Session.DataStorage[Scope.Slot, $"Event {id}"];
-                    return result;
+                    return Session.DataStorage["Events"];
                 }
-                catch (Exception ex)
-                {
+                catch (Exception ex) {
                     Console.WriteLine(ex.ToString());
                 }
             }
-            return false;
+            return [];
         }
-        async void UpdateEventStorage()
+        internal void UpdateEventStorage()
         {
             var evnt = Mod.SaveGame.Events;
-            foreach (var eventId in evnt.GetUnlockableEvents)
+            var receivedEvents = GetEvents();
+            foreach (short i in receivedEvents)
             {
-                if (evnt.EventUnlocked(eventId))
-                    continue;
-                if (CheckEvent(eventId))
-                    evnt.AddEvent(eventId);
+                if (!evnt.EventUnlocked(i))
+                    evnt.AddEvent(i);
             }
         }
 
@@ -181,13 +181,6 @@ namespace Nep3ArchipelagoClient.Archipelago
                             Mod.Inventory.AddItem((int)itemId, 1);
                         Mod.SaveGame.IncrementCurrentApItemCount();
                     }
-
-                if (_lastUpdate > 3000)
-                {
-                    _lastUpdate = 0;
-                    Task.Run(UpdateEventStorage);
-                    //when this is fixed i can make a release
-                }
             }
         }
     }

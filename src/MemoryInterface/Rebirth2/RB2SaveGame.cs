@@ -70,7 +70,6 @@ namespace Nep3ArchipelagoClient
                 Test_VGMRun();
                 Test_Goal();
                 Test_CharacterManip();
-                Test_DataStorage();
 #endif
             }
         }
@@ -81,17 +80,6 @@ namespace Nep3ArchipelagoClient
             for (short i = 2; i < numberOfQuest; i++)
             {
                 RB2QuestHooks._addNewQuest.GetWrapper()(i);
-            }
-        }
-
-        private void Test_DataStorage()
-        {
-            if (Mod.APClient.IsConnected)
-            {
-                Mod.APClient.SaveEvent(1);
-                Console.WriteLine(Mod.APClient.CheckEvent(1));
-                Console.WriteLine(Mod.APClient.CheckEvent(2));
-
             }
         }
 
@@ -111,8 +99,8 @@ namespace Nep3ArchipelagoClient
             CharacterHooks._addNewCharacter.GetWrapper()((uint)characterID);
             var character = (Character*)CharacterHooks.GetCharacter(characterID);
             if (character == null) return;
-            character->CurrentForm = (short)0x104;
-            character->Armor = 1627;
+            character->Form = (short)0x104;
+            character->ArmorID = 1627;
         }
         public override void RemovePartyMember(int characterId) => CharacterHooks._removePartyMember.GetWrapper()(characterId);
 
@@ -181,13 +169,13 @@ namespace Nep3ArchipelagoClient
         {
             var character = (Character*)CharacterHooks.GetCharacter(6);
             if (character == null) return; 
-            character->BaseStr = 800000;
-            character->BaseAgi = 800000;
-            character->BaseInt = 800000;
-            character->BaseMen = 800000;
-            character->BaseVit = 800000;
-            character->MaxBaseHP = 300000;
-            character->BaseTec = 800000;
+            character->Stats.STR = 800000;
+            character->Stats.AGI = 800000;
+            character->Stats.INT = 800000;
+            character->Stats.MEN = 800000;
+            character->Stats.VIT = 800000;
+            character->Stats.MaxHP = 300000;
+            character->Stats.TEC = 800000;
         }
         public override bool GoalAchieved(long APLocation)
         {

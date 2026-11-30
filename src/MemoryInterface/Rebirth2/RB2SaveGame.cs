@@ -103,7 +103,7 @@ namespace Nep3ArchipelagoClient
             character->ArmorID = 1627;
             var speed = Mod.APClient.Options?["quick_feet"];
             if (speed != null && (long)speed > 0)
-                character->MovementSpeedModifier = 0.60f;
+                character->MovementSpeedModifier = 0.40f;
         }
         public override void RemovePartyMember(int characterId) => CharacterHooks._removePartyMember.GetWrapper()(characterId);
 
@@ -133,6 +133,7 @@ namespace Nep3ArchipelagoClient
                 memory.Write<byte>(flagPionter + i, 0xFF);
                 memory.Write<byte>(flagPionter + i + 16, 0xFF);
             }
+            Inventory.AddItem(245, 40);
             for(short id = 2; id <6;id++)
                 UnlockCity(id);
             SetEventFlag(172, true);

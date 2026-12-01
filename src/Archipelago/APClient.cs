@@ -63,7 +63,7 @@ namespace Nep3ArchipelagoClient.Archipelago
                 Options = (JObject)success.SlotData["options"];
                 //Mod.SaveGame.Options.ParseOptions((JObject)success.SlotData["options"]);
 
-
+            
             return true;
         }
         public JObject Options;
@@ -71,6 +71,7 @@ namespace Nep3ArchipelagoClient.Archipelago
         {
             var evnt = Mod.SaveGame.Events;
             Session!.DataStorage[Scope.Slot, $"Events"].Initialize(new short[] {-1});
+            Session!.DataStorage[Scope.Slot, $"Events"].OnValueChanged += UpdateEventStorage;
         }
 
         private void InitSlotData(Dictionary<string,object> slotData)
@@ -129,6 +130,18 @@ namespace Nep3ArchipelagoClient.Archipelago
                     evnt.AddEvent(i);
             }
         }
+        internal void UpdateEventStorage(JToken oldData,JToken newData,Dictionary<string,JToken> arguments)
+        {
+            if (!IsConnected)
+                return;
+            var evnt = Mod.SaveGame.Events;
+            var receivedEvents = newData.ToObject<short[]>();
+            foreach (short i in receivedEvents)
+            {
+                if (!evnt.EventUnlocked(i))
+                    evnt.AddEvent(i);
+            }
+        }
 
         internal int GetStartingCharacter() => StartingCharacter;
         public string GetItemName(long id)
@@ -174,12 +187,10 @@ namespace Nep3ArchipelagoClient.Archipelago
             if (IsConnected && Mod.SaveGame.IsInit)
             {
                 _lastUpdate += deltaTime;
-
-
-                    int currentItemNr = Mod.SaveGame.GetCurrentApItemCount();
-                    if (currentItemNr < Session.Items.AllItemsReceived.Count)
-                    {
-                        var itemId = Session.Items.AllItemsReceived[currentItemNr].ItemId;
+                int currentItemNr = Mod.SaveGame.GetCurrentApItemCount();
+                if (currentItemNr < Session.Items.AllItemsReceived.Count)
+                {
+                    var itemId = Session.Items.AllItemsReceived[currentItemNr].ItemId;
                     if (itemId > DungeonBaseID && itemId < DungeonBaseID + 1_000_000)
                         Mod.SaveGame.AddDungeon((short)(itemId - DungeonBaseID));
                     else if (itemId > CharacterBaseID && itemId < ProgressiveGearID)
@@ -193,8 +204,8 @@ namespace Nep3ArchipelagoClient.Archipelago
                         SaveEvent((short)(itemId - EventBaseID));
                     else
                         Mod.Inventory.AddItem((int)itemId, 1);
-                        Mod.SaveGame.IncrementCurrentApItemCount();
-                    }
+                    Mod.SaveGame.IncrementCurrentApItemCount();
+                }
             }
         }
     }

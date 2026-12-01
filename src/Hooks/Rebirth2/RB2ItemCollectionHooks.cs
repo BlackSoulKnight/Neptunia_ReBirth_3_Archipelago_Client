@@ -32,6 +32,7 @@ namespace Nep3ArchipelagoClient.Hooks.Rebirth2
                 "popfd",
                 "popad",
                 "mov ecx,[esp+0x24]",
+                "mov esi,[ebp-0x240]"
             };
             if (FunctionScanner.FindFunction("Collect Gather", "E8 ?? ?? ?? ?? 8B B5 ?? ?? ?? ?? 83 C4 10 46", out offset))
                 _asmHooks.Add(hooks.CreateAsmHook(collectGatherSpot, (int)(Mod.ModuleBase + offset), AsmHookBehaviour.DoNotExecuteOriginal).Activate());

@@ -16,6 +16,7 @@ namespace Nep3ArchipelagoClient.Hooks
             ShopHook.SetupHooks(hooks);
             EventHooks.SetupHooks(hooks);
             MainLoopHook.SetupHooks(hooks);
+            RB2DungeonHooks.SetupHooks(hooks);
             switch (Mod.Game)
             {
                 case NeptuniaGame.Neptunia_ReBirth_1:

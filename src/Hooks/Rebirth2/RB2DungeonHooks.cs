@@ -5,7 +5,7 @@ using Reloaded.Hooks.Definitions.X86;
 using System.Runtime.InteropServices;
 
 
-namespace Nep3ArchipelagoClient.src.Hooks.Rebirth2
+namespace Nep3ArchipelagoClient.Hooks.Rebirth2
 {
     //55 8B EC 51 8B 15 ?? ?? ?? ?? 53 66 8B 5D
     internal unsafe class RB2DungeonHooks

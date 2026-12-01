@@ -83,16 +83,10 @@ namespace Nep3ArchipelagoClient
             }
         }
 
-        public override void AddDungeon(short dungeonId)
+        public override unsafe void AddDungeon(short dungeonId)
         {
-            nuint dungeonOffset = 0x10330;
-            nuint dungeonLenghtOffset = 0x1032c;
-            var dungeonListLength = memory.Read<byte>(SaveGamePointer + dungeonLenghtOffset);
-            var writeInto = SaveGamePointer + dungeonOffset + (nuint)(0x203c * dungeonListLength);
-            memory.Write<byte>(writeInto, 0x0F);
-            memory.Write<short>(writeInto + 2, dungeonId);
-            memory.Write<byte>(writeInto + 4, (byte)1);
-            memory.Write<byte>(SaveGamePointer + dungeonLenghtOffset, ++dungeonListLength);
+            var dungeonSave = RB2DungeonHooks._addNewDungeon.GetWrapper()((ushort)dungeonId);
+            dungeonSave->StatusBitfield = 0xf;
         }
         public unsafe override void AddPartyMember(int characterID)
         {

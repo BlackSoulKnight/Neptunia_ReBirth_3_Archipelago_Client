@@ -84,7 +84,11 @@ namespace Nep3ArchipelagoClient.Hooks
             if (Mod.APClient.IsConnected)
             {
                 long GatherspotID = (eax * 10) + edx + 1;
-                if (Mod.APClient.CheckedLocation.Contains(GatherspotID)) return eax;
+                if (Mod.APClient.CheckedLocation.Contains(GatherspotID))
+                {
+                    TextHooks.DoReplaceText = false;
+                    return eax;
+                }
                 Mod.APClient.SendLocation(GatherspotID);
                 TextHooks.NewText(Mod.APClient.GetItemName(GatherspotID));
                 TextHooks.DoReplaceText = true;

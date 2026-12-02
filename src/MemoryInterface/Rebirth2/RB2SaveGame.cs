@@ -133,6 +133,10 @@ namespace Nep3ArchipelagoClient
             SetEventFlag(172, true);
             SetEventFlag(59, true);
 
+            //Add Limit Break and Revive plan
+            Inventory.AddItem(637, 1);
+            Inventory.AddItem(433, 1);
+
             //unlock all Exe Gauge
             memory.Write<short>(SaveGamePointer + 0xf93a, 3);
         }

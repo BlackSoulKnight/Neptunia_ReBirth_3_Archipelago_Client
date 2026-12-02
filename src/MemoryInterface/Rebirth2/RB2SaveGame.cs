@@ -132,6 +132,9 @@ namespace Nep3ArchipelagoClient
                 UnlockCity(id);
             SetEventFlag(172, true);
             SetEventFlag(59, true);
+
+            //unlock all Exe Gauge
+            memory.Write<short>(SaveGamePointer + 0xf93a, 3);
         }
         void Test_VGMRun()
         {

@@ -69,6 +69,7 @@ namespace Nep3ArchipelagoClient.Neptunia_3_Data
         public unsafe StatSheet Stats; //[0x40]
 
         public unsafe int un5;
+        public unsafe int un612;
         //[FieldOffset(0xA8)] public unsafe int;
         public unsafe int WeaponID;
         public unsafe int ArmorID;

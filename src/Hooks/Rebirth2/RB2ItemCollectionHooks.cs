@@ -83,7 +83,7 @@ namespace Nep3ArchipelagoClient.Hooks.Rebirth2
             var itemID = Memory.Instance.Read<int>(eax);
             //non randomized item
             Console.WriteLine($"item id:{itemID}");
-            if( itemID > (int)ItemIdRanges.Material && itemID < (int)ItemIdRanges.Weapons)
+            if( itemID < (int)ItemIdRanges.Material || itemID > (int)ItemIdRanges.Weapons)
                 Memory.Instance.Write<int>(eax-0xC, 0);
 
 

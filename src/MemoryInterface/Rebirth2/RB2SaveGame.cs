@@ -76,8 +76,7 @@ namespace Nep3ArchipelagoClient
         private void Test_Quest()
         {
             nuint questPointer = SaveGamePointer + 0xb1674;
-            short numberOfQuest = 200;
-            for (short i = 2; i < numberOfQuest; i++)
+            foreach (var i in RB2Quests.QuestIDs)
             {
                 RB2QuestHooks._addNewQuest.GetWrapper()(i);
             }
